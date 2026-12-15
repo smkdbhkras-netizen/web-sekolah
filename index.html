@@ -4426,6 +4426,13 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                     + '<a class="kg-ig-open" href="' + kgEsc(p.link) + '" target="_blank" rel="noopener noreferrer"><i class="fas fa-up-right-from-square"></i> Buka di Instagram</a></div>';
             }).join('');
         }
+        // kegiatan yang punya link postingan Instagram diprioritaskan tampil paling atas
+        function kgItemPunyaIg(it) { if (it._punyaIg === undefined) it._punyaIg = kgIgPosts(it).length > 0; return it._punyaIg; }
+        // skor prioritas: punya link IG paling utama, lalu tahun terbaru (mis. 2026 di atas 2025); sisanya urutan lama
+        function kgSkorIg(it) { return (kgItemPunyaIg(it) ? 100000 : 0) + (parseInt(it._year, 10) || 0); }
+        function kgIgFirst(arr) {
+            return arr.map((it, i) => ({ it: it, i: i, k: kgSkorIg(it) })).sort((a, b) => (b.k - a.k) || (a.i - b.i)).map(x => x.it);
+        }
         function kgIgBuka(id) {
             const el = document.getElementById(id);
             if (!el) return;
@@ -6783,10 +6790,11 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
             } else {
                 const groups = {};
                 filtered.forEach(it => { (groups[it._wid] = groups[it._wid] || []).push(it); });
-                let order = Object.keys(groups).map(id => ({ id: id, items: groups[id], w: S.wilayah.find(w => String(w.id) === id) }));
+                let order = Object.keys(groups).map(id => ({ id: id, items: groups[id], skor: Math.max.apply(null, groups[id].map(kgSkorIg)), w: S.wilayah.find(w => String(w.id) === id) }));
                 order.sort((a, b) => {
                     const ak = a.w && a.w.key === '~kosong', bk = b.w && b.w.key === '~kosong';
                     if (ak !== bk) return ak ? 1 : -1;
+                    if (a.skor !== b.skor) return b.skor - a.skor;
                     if (b.items.length !== a.items.length) return b.items.length - a.items.length;
                     return ((a.w && a.w.label) || '').localeCompare((b.w && b.w.label) || '');
                 });
@@ -6798,7 +6806,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                     const id = g.id;
                     const isOpen = (S.groupOpen[id] !== undefined) ? S.groupOpen[id] : (aktif || gi < 3);
                     const shown = S.groupVisible[id] || S.groupPage;
-                    const vis = g.items.slice(0, shown);
+                    const vis = kgIgFirst(g.items).slice(0, shown);
                     const orang = new Set(g.items.map(it => kgTxt(it.nama_pelanggan).toLowerCase()).filter(Boolean)).size;
                     const terakhir = kgTxt(g.items[0].tanggal_pelaksanaan);
                     const body = '<div class="kg-cards">' + vis.map((it, i) => buildKegiatanCardHtml(it, i)).join('') + '</div>'

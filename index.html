@@ -1549,7 +1549,38 @@ html.dark .an3-sl{color:#bbf7d0}
 .an3-lab2{max-width:34%;font-size:10px;padding:3px 8px}
 .an3-stage{height:540px}@media(max-width:640px){.an3-stage{height:500px}}
 </style>
-<style id="usu-move">
+<style id="kg-prestasi-style">
+    /* ===== MOVE: Prestasi (data dari CMS > Prestasi MOVE) ===== */
+    .kgp{position:relative;overflow:hidden;background:linear-gradient(135deg,#fffbeb 0%,#fff 55%,#f0fdfa 100%);border:1px solid #fde68a;border-radius:28px;padding:22px 18px;margin-bottom:24px;box-shadow:0 10px 30px -18px rgba(217,119,6,.45)}
+    .kgp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:center}
+    .kgp-badge{display:inline-flex;align-items:center;gap:8px;background:#f59e0b;color:#fff;font-weight:900;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:7px 14px;border-radius:999px;box-shadow:0 8px 16px -8px rgba(217,119,6,.7)}
+    .kgp h3{font-size:22px;line-height:1.25;font-weight:900;color:#0f172a;margin:12px 0 6px}
+    .kgp-lomba{font-size:13px;font-weight:700;color:#b45309;margin:0 0 10px}
+    .kgp p.kgp-isi{font-size:14px;line-height:1.7;color:#475569;margin:0 0 14px}
+    .kgp-tim{display:grid;gap:8px;margin:0 0 12px}
+    .kgp-org{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:9px 12px}
+    .kgp-org i{color:#0f766e;width:18px;text-align:center}
+    .kgp-org b{display:block;font-size:13px;color:#0f172a;line-height:1.2}
+    .kgp-org span{display:block;font-size:11px;color:#64748b}
+    .kgp-pemb{display:flex;align-items:center;gap:10px;background:#ecfdf5;border:1px dashed #6ee7b7;border-radius:14px;padding:9px 12px;font-size:12px;color:#065f46}
+    .kgp-pemb b{color:#064e3b}
+    .kgp-media{position:relative;width:100%;max-width:360px;margin:0 auto}
+    .kgp-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px;background:#e2e8f0;box-shadow:0 18px 36px -18px rgba(15,23,42,.5)}
+    .kgp-slides::-webkit-scrollbar{display:none}
+    .kgp-slide{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;background:#e2e8f0}
+    .kgp-slide img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;cursor:zoom-in}
+    .kgp-nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:999px;border:0;background:rgba(15,23,42,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+    .kgp-nav.p{left:8px}.kgp-nav.n{right:8px}
+    .kgp-count{position:absolute;bottom:10px;right:10px;background:rgba(15,23,42,.65);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;z-index:2}
+    @media(min-width:768px){.kgp{padding:30px 28px}.kgp-grid.kgp-has-foto{grid-template-columns:360px minmax(0,1fr);gap:30px}.kgp h3{font-size:26px}.kgp-tim{grid-template-columns:repeat(3,1fr)}}
+    html.dark .kgp{background:linear-gradient(135deg,#1c1917 0%,#0f172a 60%,#042f2e 100%);border-color:#78350f}
+    html.dark .kgp h3,html.dark .kgp-org b{color:#f1f5f9}
+    html.dark .kgp p.kgp-isi,html.dark .kgp-org span{color:#94a3b8}
+    html.dark .kgp-lomba{color:#fbbf24}
+    html.dark .kgp-org{background:#0f172a;border-color:#334155}
+    html.dark .kgp-pemb{background:#022c22;border-color:#065f46;color:#a7f3d0}html.dark .kgp-pemb b{color:#ecfdf5}
+    </style>
+    <style id="usu-move">
     /* ===== MOVE: banner gaya USU + deret tahapan gaya ikon SDG ===== */
     .mp-banner{border-radius:30px!important;padding:44px 34px!important;min-height:300px;box-shadow:0 22px 50px rgba(15,47,107,.28)!important}
     @media(min-width:768px){.mp-banner{padding:58px 64px!important;min-height:340px}.mp-title{font-size:2.5rem!important}}
@@ -3129,6 +3160,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                     <button onclick="renderAdmin('kegiatan')" class="admin-btn w-full text-left px-5 py-4 rounded-xl font-semibold text-slate-600 hover:bg-slate-50 flex items-center gap-4 text-sm"><i class="fas fa-camera-retro w-5"></i> Data Kegiatan</button>
                     <button onclick="renderAdmin('berkas_move')" class="admin-btn w-full text-left px-5 py-4 rounded-xl font-semibold text-slate-600 hover:bg-slate-50 flex items-center gap-4 text-sm"><i class="fas fa-file-arrow-down w-5"></i> Berkas MOVE</button>
                     <button onclick="renderAdmin('sekolah_move')" class="admin-btn w-full text-left px-5 py-4 rounded-xl font-semibold text-slate-600 hover:bg-slate-50 flex items-center gap-4 text-sm"><i class="fas fa-school w-5"></i> Sekolah MOVE</button>
+                    <button onclick="renderAdmin('prestasi_move')" class="admin-btn w-full text-left px-5 py-4 rounded-xl font-semibold text-slate-600 hover:bg-slate-50 flex items-center gap-4 text-sm"><i class="fas fa-trophy w-5"></i> Prestasi MOVE</button>
                     <button onclick="renderAdmin('jurnal_guru')" class="admin-btn w-full text-left px-5 py-4 rounded-xl font-semibold text-slate-600 hover:bg-slate-50 flex items-center gap-4 text-sm"><i class="fas fa-shield-halved w-5"></i> Jurnal Guru</button>
                     <button onclick="renderAdmin('siswa')" class="admin-btn w-full text-left px-5 py-4 rounded-xl font-semibold text-slate-600 hover:bg-slate-50 flex items-center gap-4 text-sm"><i class="fas fa-user-graduate w-5"></i> Data Siswa</button>
                     <button onclick="renderAdmin('kehadiran')" class="admin-btn w-full text-left px-5 py-4 rounded-xl font-semibold text-slate-600 hover:bg-slate-50 flex items-center gap-4 text-sm"><i class="fas fa-clipboard-check w-5"></i> Rekap Kehadiran</button>
@@ -6250,6 +6282,8 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
         // ===== TUR PEMANDU (bot) =====
         // Langkah tur di bawah mudah diubah sendiri. Seksi yang tidak ada di halaman otomatis dilewati.
         const MOVE_TOUR = [
+            { id: 'kg-sec-prestasi', judul: 'Prestasi MOVE', teks: 'Penghargaan yang diraih siswa dari inovasi TERAPIS dan kegiatan MOVE.',
+              fitur: ['Geser foto untuk melihat dokumentasi penghargaan', 'Tertera nama tim siswa dan guru pembimbing'] },
             { id: 'kg-sec-tentang', judul: 'MOVE dan Terapis, apa bedanya?', teks: 'MOVE itu programnya, Terapis itu aplikasi bookingnya. Keduanya saling melengkapi.',
               fitur: ['MOVE (Melayani Komunitas Via Edukasi) adalah program pelayanan pijat untuk masyarakat', 'Terapis adalah aplikasi booking dengan teknologi rekam anatomi untuk pelayanan pijat', 'Keluhan dicatat di peta tubuh: hijau aman, kuning hati-hati, merah dihindari', 'Dilengkapi estimasi durasi, skala nyeri sebelum dan sesudah, tanda tangan digital, dan pengingat WhatsApp'] },
             { id: 'kg-sec-booking', judul: 'Layanan pijat terapis', teks: 'Di sini kamu bisa mencoba layanan terapis langsung dari halaman ini.',
@@ -6576,6 +6610,58 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
         // ================================================================
         // PENJELASAN: MOVE (program) & TERAPIS (aplikasi booking)
         // ================================================================
+        // ================== PRESTASI MOVE (data dari sheet 'prestasi_move', diisi lewat CMS > Prestasi MOVE) ==================
+        // Kolom: judul, lencana, lomba, deskripsi, tim ("Nama | Kelas" satu orang per baris), pembimbing, foto (banyak, pisahkan koma), urutan.
+        function kgpRows() {
+            return (DATA.prestasi_move || []).filter(function (r) { return String(r.judul || '').trim() !== '' || String(r.lencana || '').trim() !== ''; })
+                .sort(function (a, b) { return (parseFloat(a.urutan) || 9999) - (parseFloat(b.urutan) || 9999); });
+        }
+        function kgpImg(u) {
+            u = String(u || '').trim();
+            if (!/^https?:\/\//i.test(u)) return '';
+            const m = u.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([^&#]+)/);
+            return m ? 'https://lh3.googleusercontent.com/u/0/d/' + m[1] : u;
+        }
+        function kgpSlide(id, dir) {
+            const el = document.getElementById(id); if (!el) return;
+            el.scrollBy({ left: dir * el.clientWidth, behavior: 'smooth' });
+        }
+        function kgpCount(id) {
+            const el = document.getElementById(id), c = document.getElementById(id + '-n'); if (!el || !c) return;
+            const n = el.children.length;
+            c.textContent = (Math.min(n, Math.round(el.scrollLeft / Math.max(1, el.clientWidth)) + 1)) + ' / ' + n;
+        }
+        function buildMovePrestasiHtml() {
+            const rows = kgpRows();
+            if (!rows.length) return '';
+            return rows.map(function (P, idx) {
+                const fotos = String(P.foto || '').split(',').map(kgpImg).filter(function (x) { return x; });
+                const sid = 'kgp-s-' + idx;
+                const tim = String(P.tim || '').split(/\n|;/).map(function (l) { return l.trim(); }).filter(function (l) { return l; }).map(function (l) {
+                    const p = l.split('|');
+                    return '<div class="kgp-org"><i class="fas fa-user-graduate"></i><div><b>' + kgEsc(p[0].trim()) + '</b>' + (p[1] ? '<span>' + kgEsc(p[1].trim()) + '</span>' : '') + '</div></div>';
+                }).join('');
+                const media = fotos.length
+                    ? '<div class="kgp-media"><div class="kgp-slides" id="' + sid + '" onscroll="kgpCount(\'' + sid + '\')">'
+                        + fotos.map(function (u, i) { return '<div class="kgp-slide"><img src="' + kgEsc(u) + '" alt="' + kgEsc(P.lencana || P.judul || 'Prestasi') + ' ' + (i + 1) + '" loading="lazy" onclick="window.open(this.src, \'_blank\')"></div>'; }).join('')
+                        + '</div>'
+                        + (fotos.length > 1 ? '<button type="button" class="kgp-nav p" aria-label="Foto sebelumnya" onclick="kgpSlide(\'' + sid + '\', -1)"><i class="fas fa-chevron-left"></i></button>'
+                            + '<button type="button" class="kgp-nav n" aria-label="Foto berikutnya" onclick="kgpSlide(\'' + sid + '\', 1)"><i class="fas fa-chevron-right"></i></button>'
+                            + '<span class="kgp-count" id="' + sid + '-n">1 / ' + fotos.length + '</span>' : '')
+                        + '</div>'
+                    : '';
+                return '<div' + (idx === 0 ? ' id="kg-sec-prestasi"' : '') + ' class="kgp" style="scroll-margin-top:100px"><div class="kgp-grid' + (fotos.length ? ' kgp-has-foto' : '') + '">'
+                    + media
+                    + '<div>' + (P.lencana ? '<span class="kgp-badge"><i class="fas fa-trophy"></i> ' + kgEsc(P.lencana) + '</span>' : '')
+                    + (P.judul ? '<h3>' + kgEsc(P.judul) + '</h3>' : '')
+                    + (P.lomba ? '<p class="kgp-lomba"><i class="fas fa-building-columns"></i> ' + kgEsc(P.lomba) + '</p>' : '')
+                    + (P.deskripsi ? '<p class="kgp-isi">' + kgEsc(P.deskripsi).replace(/\n/g, '<br>') + '</p>' : '')
+                    + (tim ? '<div class="kgp-tim">' + tim + '</div>' : '')
+                    + (String(P.pembimbing || '').trim() ? '<div class="kgp-pemb"><i class="fas fa-chalkboard-user"></i><span>Guru pembimbing: <b>' + kgEsc(String(P.pembimbing).trim()) + '</b></span></div>' : '')
+                    + '</div></div></div>';
+            }).join('');
+        }
+
         function buildMoveTerapisInfoHtml() {
             const fit = [
                 ['fa-hand-pointer', 'Pilih keluhan dengan ketukan atau suara', 'Cukup ucapkan "punggung pegal dan leher kaku", keluhan tercentang otomatis.'],
@@ -6607,6 +6693,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
         function buildKegiatanQuickNavHtml(hasMap, hasTestimoni) {
             let h = '<div class="kg-quicknav">';
             h += '<button type="button" class="kg-qn" onclick="mgTourStart(\'kg-sec-tentang\')"><i class="fas fa-lightbulb"></i> MOVE &amp; Terapis</button>';
+            if (kgpRows().length) h += '<button type="button" class="kg-qn" onclick="mgTourStart(\'kg-sec-prestasi\')"><i class="fas fa-trophy"></i> Prestasi</button>';
             h += '<button type="button" class="kg-qn" onclick="mgTourStart(\'kg-sec-booking\')"><i class="fas fa-spa"></i> Booking Pijat</button>';
             h += '<button type="button" class="kg-qn" onclick="mgOpen()"><i class="fas fa-circle-info"></i> Panduan Terapis</button>';
             h += '<button type="button" class="kg-qn" onclick="mgTourStart()"><i class="fas fa-robot"></i> Tur Pemandu</button>';
@@ -7019,6 +7106,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
 
                     html += buildKegiatanImpactHtml(kegiatanItems);
                     html += buildMoveTerapisInfoHtml();
+                    html += buildMovePrestasiHtml();
                     html += buildMoveHubHtml();
                     html += buildKegiatanVideoHtml(subData);
 
@@ -11973,6 +12061,8 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                         <option value="Gambar" ${val=='Gambar'?'selected':''}>Gambar</option>
                         <option value="Lainnya" ${val=='Lainnya'?'selected':''}>Lainnya</option>
                     </select>`;
+                } else if (sheetName === 'prestasi_move' && ['deskripsi', 'tim'].includes(h.toLowerCase())) {
+                    inputHtml = `<textarea id="form-${h}" placeholder="${h.toLowerCase() === 'tim' ? 'Satu orang per baris, format: Nama | Kelas. Contoh: Melinda Erawati | XI Farmasi' : 'Ceritakan singkat prestasinya'}" class="w-full p-4 bg-slate-50 rounded-xl border border-slate-200 h-32 outline-none focus:border-blue-500 focus:bg-white transition-colors font-medium text-slate-600 resize-y">${val}</textarea>`;
                 } else if (sheetName === 'karya' && ['deskripsi', 'isi_karya'].includes(h.toLowerCase())) {
                     inputHtml = `<textarea id="form-${h}" class="w-full p-4 bg-slate-50 rounded-xl border border-slate-200 h-32 outline-none focus:border-fuchsia-500 focus:bg-white transition-colors font-medium text-slate-600 resize-y">${val}</textarea>`;
                 } else if (sheetName === 'kegiatan' && h.toLowerCase() === 'nama_siswa') {

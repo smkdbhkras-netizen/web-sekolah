@@ -677,6 +677,18 @@
     .kg-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:#475569}
     .kg-meta span{display:inline-flex;align-items:center;gap:6px}
     .kg-meta i{color:#94a3b8;width:14px;text-align:center}
+    /* ===== Siswa pelaksana + tautan Instagram (Riwayat Kegiatan) ===== */
+    .kg-siswa{display:flex;flex-direction:column;gap:6px}
+    .kg-siswa-chips{display:flex;flex-wrap:wrap;gap:6px}
+    .kg-sw{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.3;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;text-decoration:none;max-width:100%}
+    .kg-sw i{font-size:12px;color:#94a3b8}
+    a.kg-sw-ig{background:linear-gradient(135deg,#fdf2f8,#fff7ed);border-color:#fbcfe8;color:#be185d;transition:transform .15s,box-shadow .15s}
+    a.kg-sw-ig i{color:#db2777}
+    a.kg-sw-ig:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(219,39,119,.18)}
+    .kg-sw-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    html.dark .kg-sw{background:#0f172a;border-color:#334155;color:#cbd5e1}
+    html.dark a.kg-sw-ig{background:#2a1220;border-color:#831843;color:#f9a8d4}
+    html.dark a.kg-sw-ig i{color:#f472b6}
     .kg-svc{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;background:#e3ecfb;color:#0f766e;font-weight:700;font-size:13px;padding:6px 12px;border-radius:10px}
     .kg-lbl{font-size:12px;font-weight:800;color:#64748b;margin:0 0 6px}
     .kg-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -4405,6 +4417,28 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
             return { key: key, label: label };
         }
 
+        // ---------- siswa pelaksana + tautan Instagram ----------
+        // Terima: @username, username, instagram.com/username, atau link https://instagram.com/... (selain itu diabaikan demi keamanan)
+        function kgIgUrl(v) {
+            let s = kgTxt(v);
+            if (!s || s === '-') return '';
+            if (/^https?:\/\//i.test(s)) return /^https?:\/\/([a-z0-9-]+\.)?instagram\.com\//i.test(s) ? s : '';
+            s = s.replace(/^(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[\/?#]/)[0];
+            return /^[A-Za-z0-9._]{1,30}$/.test(s) ? 'https://www.instagram.com/' + s + '/' : '';
+        }
+        function kgSiswaHtml(item) {
+            const names = kgSplit(item.nama_siswa, /[,;\n]+/);
+            if (!names.length) return '';
+            const igs = kgTxt(item.instagram_siswa).split(/[,;\s]+/).filter(x => x !== '');
+            const chips = names.map((nm, i) => {
+                const url = kgIgUrl(igs[i]);
+                return url
+                    ? '<a class="kg-sw kg-sw-ig" href="' + kgEsc(url) + '" target="_blank" rel="noopener noreferrer" title="Buka Instagram ' + kgEsc(nm) + '"><i class="fab fa-instagram"></i><span class="kg-sw-nm">' + kgEsc(nm) + '</span></a>'
+                    : '<span class="kg-sw"><i class="fas fa-user-graduate"></i><span class="kg-sw-nm">' + kgEsc(nm) + '</span></span>';
+            }).join('');
+            return '<div class="kg-siswa"><p class="kg-lbl" style="margin:0">Siswa pelaksana<span class="kg-cnt">' + names.length + '</span></p><div class="kg-siswa-chips">' + chips + '</div></div>';
+        }
+
         function buildKegiatanCardHtml(item, i) {
             const idx = item._idx;
             const nama = kgTxt(item.nama_pelanggan);
@@ -4497,6 +4531,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                 + '<h4 class="kg-name">' + kgEsc(title) + '</h4>'
                 + (meta ? '<div class="kg-meta">' + meta + '</div>' : '')
                 + (layanan ? '<span class="kg-svc"><i class="fas fa-hand-holding-medical"></i>' + kgEsc(layanan) + '</span>' : '')
+                + kgSiswaHtml(item)
                 + descHtml
                 + keluhanHtml
                 + nyeriHtml
@@ -6527,7 +6562,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                 if (KEGIATAN_STATE.activeLayanan !== 'semua' && kgTxt(it.kategori_layanan) !== KEGIATAN_STATE.activeLayanan) return false;
                 if (!skipWilayah && KEGIATAN_STATE.activeWilayah !== 'semua' && String(it._wid) !== String(KEGIATAN_STATE.activeWilayah)) return false;
                 if (q) {
-                    const hay = [it.nama_pelanggan, it.lokasi_desa, it.kategori_layanan, it.keluhan, it.area_pijat, it.ketua_tim_pelaksana].map(kgTxt).join(' ').toLowerCase();
+                    const hay = [it.nama_pelanggan, it.lokasi_desa, it.kategori_layanan, it.keluhan, it.area_pijat, it.ketua_tim_pelaksana, it.nama_siswa].map(kgTxt).join(' ').toLowerCase();
                     if (hay.indexOf(q) === -1) return false;
                 }
                 return true;
@@ -8272,7 +8307,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
             let filtered = ADMIN_KEGIATAN_STATE.year === 'semua' ? sheetData : sheetData.filter(r => getKegiatanYear(r) === ADMIN_KEGIATAN_STATE.year);
             filtered = filtered.slice().reverse();
             const akq = (ADMIN_KEGIATAN_STATE.q || '').toLowerCase().trim();
-            if (akq) filtered = filtered.filter(r => [r.nama_pelanggan, r.lokasi_desa, r.keluhan, r.kategori_layanan, r.kontak_pelanggan].map(v => String(v || '')).join(' ').toLowerCase().indexOf(akq) !== -1);
+            if (akq) filtered = filtered.filter(r => [r.nama_pelanggan, r.lokasi_desa, r.keluhan, r.kategori_layanan, r.kontak_pelanggan, r.nama_siswa].map(v => String(v || '')).join(' ').toLowerCase().indexOf(akq) !== -1);
 
             const totalPages = Math.max(1, Math.ceil(filtered.length / ADMIN_KEGIATAN_STATE.pageSize));
             if (ADMIN_KEGIATAN_STATE.page > totalPages) ADMIN_KEGIATAN_STATE.page = totalPages;
@@ -11568,6 +11603,10 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                     </select>`;
                 } else if (sheetName === 'karya' && ['deskripsi', 'isi_karya'].includes(h.toLowerCase())) {
                     inputHtml = `<textarea id="form-${h}" class="w-full p-4 bg-slate-50 rounded-xl border border-slate-200 h-32 outline-none focus:border-fuchsia-500 focus:bg-white transition-colors font-medium text-slate-600 resize-y">${val}</textarea>`;
+                } else if (sheetName === 'kegiatan' && h.toLowerCase() === 'nama_siswa') {
+                    inputHtml = `<textarea id="form-${h}" placeholder="Nama siswa pelaksana, pisahkan dengan koma atau baris baru. Contoh: Budi Santoso, Siti Aminah" class="w-full p-4 bg-slate-50 rounded-xl border border-slate-200 h-24 outline-none focus:border-blue-500 focus:bg-white transition-colors font-semibold text-slate-700 resize-y">${val}</textarea>`;
+                } else if (sheetName === 'kegiatan' && h.toLowerCase() === 'instagram_siswa') {
+                    inputHtml = `<textarea id="form-${h}" placeholder="Instagram siswa, URUTANNYA SAMA dengan Nama Siswa. Pisahkan dengan koma. Boleh @username atau link. Isi tanda - jika siswa tidak punya IG. Contoh: @budi.s, -" class="w-full p-4 bg-slate-50 rounded-xl border border-slate-200 h-24 outline-none focus:border-pink-500 focus:bg-white transition-colors font-semibold text-slate-700 resize-y">${val}</textarea>`;
                 } else if (h.toLowerCase().includes('foto') || h.toLowerCase().includes('gambar') || h.toLowerCase().includes('media')) {
                     inputHtml = `
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">

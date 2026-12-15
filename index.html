@@ -697,6 +697,22 @@
     .kg-ig-frame{display:block;width:100%;aspect-ratio:4/5.6;border:0;background:#fff;transition:height .2s}
     .kg-ig-open{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;font-size:11.5px;font-weight:800;color:#be185d;background:#fdf2f8;text-decoration:none}
     .kg-ig-open:hover{background:#fce7f3}
+    /* ===== Pilih (centang) banyak data kegiatan di CMS ===== */
+    .kg-asel{display:flex;align-items:flex-start;padding:2px 2px 0 0}
+    .kg-selcb,.kg-selcb-page{width:20px;height:20px;accent-color:#2563eb;cursor:pointer;flex:none}
+    .kg-acard-sel{outline:2px solid #2563eb;background:#eff6ff}
+    tr.kg-row-sel{background:#eff6ff}
+    .kg-selbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px;padding:10px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px}
+    .kg-selall{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#334155;cursor:pointer}
+    .kg-selmore{font-size:12px;font-weight:800;color:#2563eb;background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;padding:5px 12px}
+    .kg-selcount{margin-left:auto;font-size:12px;font-weight:900;color:#2563eb}
+    .kg-selfab{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;display:none;align-items:center;gap:10px;background:#0f172a;color:#fff;padding:9px 10px 9px 18px;border-radius:999px;box-shadow:0 12px 32px rgba(15,23,42,.35);font-size:13px;font-weight:800;white-space:nowrap}
+    .kg-selfab-cancel{background:transparent;color:#cbd5e1;font-weight:800;padding:8px 10px;border-radius:999px}
+    .kg-selfab-del{background:#dc2626;color:#fff;font-weight:900;padding:9px 16px;border-radius:999px;display:flex;align-items:center;gap:8px}
+    .kg-selfab-del:hover{background:#b91c1c}
+    html.dark .kg-selbar{background:#1e293b;border-color:#334155}
+    html.dark .kg-selall{color:#cbd5e1}
+    html.dark .kg-acard-sel,html.dark tr.kg-row-sel{background:#172554}
     html.dark .kg-sw{background:#0f172a;border-color:#334155;color:#cbd5e1}
     html.dark a.kg-sw-ig{background:#2a1220;border-color:#831843;color:#f9a8d4}
     html.dark a.kg-sw-ig i{color:#f472b6}
@@ -8360,7 +8376,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
         }
 
         // ================== ADMIN DATA KEGIATAN: FILTER TAHUN + PAGINATION (HANYA UNTUK SHEET KEGIATAN) ==================
-        let ADMIN_KEGIATAN_STATE = { page: 1, pageSize: 15, year: 'semua', q: '' };
+        let ADMIN_KEGIATAN_STATE = { page: 1, pageSize: 15, year: 'semua', q: '', sel: {} };
 
         function renderAdminKegiatanUI(sheetName) {
             const container = document.getElementById('admin-content');
@@ -8384,6 +8400,10 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
             if (ADMIN_KEGIATAN_STATE.page < 1) ADMIN_KEGIATAN_STATE.page = 1;
             const startIdx = (ADMIN_KEGIATAN_STATE.page - 1) * ADMIN_KEGIATAN_STATE.pageSize;
             const pagedData = filtered.slice(startIdx, startIdx + ADMIN_KEGIATAN_STATE.pageSize);
+            const sel = ADMIN_KEGIATAN_STATE.sel || (ADMIN_KEGIATAN_STATE.sel = {});
+            _kgAdminPageIds = pagedData.map(r => r._rowId);
+            _kgAdminFilteredIds = filtered.map(r => r._rowId);
+            const selN = Object.keys(sel).length;
 
             document.querySelectorAll('.admin-btn').forEach(btn => btn.classList.remove('active'));
             const activeBtn = Array.from(document.querySelectorAll('.admin-btn')).find(b => b.innerText.toLowerCase().includes(sheetName.toLowerCase()));
@@ -8409,7 +8429,8 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                 const nyAdmin = (nyS >= 1 && nyS <= 10)
                     ? '<p class="kg-akl"><b>Skala nyeri:</b> ' + nyS + (nyA >= 1 && nyA <= 10 ? ' &rarr; ' + nyA + ' (' + (nyS - nyA >= 0 ? 'turun ' : 'naik ') + Math.abs(nyS - nyA) + ' poin)' : ' &rarr; belum dicatat') + '</p>'
                     : '';
-                return '<div class="kg-acard"><div class="kg-acard-top">'
+                return '<div class="kg-acard' + (sel[row._rowId] ? ' kg-acard-sel' : '') + '"><div class="kg-acard-top">'
+                    + '<label class="kg-asel"><input type="checkbox" class="kg-selcb" data-rid="' + row._rowId + '"' + (sel[row._rowId] ? ' checked' : '') + ' onchange="kgSelToggle(' + row._rowId + ', this.checked)"></label>'
                     + (foto ? '<img class="kg-athumb" loading="lazy" src="' + kgEsc(foto) + '" alt="">' : '<div class="kg-athumb"><i class="fas fa-image"></i></div>')
                     + '<div class="kg-ainfo"><b class="kg-aname">' + nama + '</b>'
                     + (tgl ? '<span class="kg-ameta"><i class="fas fa-calendar-day"></i>' + tgl + '</span>' : '')
@@ -8449,15 +8470,22 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                     }).join('')}
                     ${ADMIN_KEGIATAN_STATE.year !== 'semua' ? `<button onclick="kgHapusTahun('${ADMIN_KEGIATAN_STATE.year}')" class="ml-auto px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-trash"></i> Hapus ${ADMIN_KEGIATAN_STATE.year === 'Lainnya' ? 'data tanpa tahun' : 'data tahun ' + ADMIN_KEGIATAN_STATE.year}</button>` : ''}
                 </div>
+                <div class="kg-selbar">
+                    <label class="kg-selall"><input type="checkbox" class="kg-selcb-page" ${pagedData.length && pagedData.every(r => sel[r._rowId]) ? 'checked' : ''} onchange="kgSelPage(this.checked)"> Pilih semua di halaman ini</label>
+                    ${filtered.length > pagedData.length ? `<button type="button" class="kg-selmore" onclick="kgSelFiltered()">Pilih semua ${filtered.length} data${(ADMIN_KEGIATAN_STATE.year !== 'semua' || akq) ? ' hasil filter' : ''}</button>` : ''}
+                    <span class="kg-selcount" id="kg-sel-count">${selN ? selN + ' dipilih' : ''}</span>
+                </div>
                 <div class="kg-acards md:hidden">${cardsHtml}</div>
                 <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="overflow-x-auto"><table class="w-full border-collapse">
                         <thead class="bg-slate-50 border-b border-slate-200"><tr class="text-left">
+                            <th class="px-4 py-4 w-10"><input type="checkbox" class="kg-selcb-page" ${pagedData.length && pagedData.every(r => sel[r._rowId]) ? 'checked' : ''} onchange="kgSelPage(this.checked)"></th>
                             ${headers.map(h => `<th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">${h}</th>`).join('')}
                             <th class="px-6 py-4 text-right text-[10px] font-black text-slate-400 uppercase tracking-widest">Aksi</th>
                         </tr></thead>
                         <tbody class="divide-y divide-slate-100">${pagedData.length > 0 ? pagedData.map(row => `
-                            <tr class="hover:bg-slate-50/50 transition-colors">
+                            <tr class="hover:bg-slate-50/50 transition-colors ${sel[row._rowId] ? 'kg-row-sel' : ''}">
+                                <td class="px-4 py-4"><input type="checkbox" class="kg-selcb" data-rid="${row._rowId}" ${sel[row._rowId] ? 'checked' : ''} onchange="kgSelToggle(${row._rowId}, this.checked)"></td>
                                 ${headers.map(h => {
                                     const val = row[h] || "";
                                     const display = (typeof val === 'string' && val.startsWith('http') && !val.includes('maps') && !val.includes('youtube') && !/instagram\.com/i.test(val)) ? `<img src="${val.split(',')[0]}" class="w-10 h-10 rounded-lg object-cover border border-slate-100 shadow-sm">` : `<span class="line-clamp-1 text-sm font-semibold text-slate-600 max-w-[200px]">${val}</span>`;
@@ -8467,7 +8495,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                                     <button onclick="openEditor('${sheetName}', ${row._rowId})" class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors flex items-center justify-center"><i class="fas fa-edit text-xs"></i></button>
                                     <button onclick="confirmDelete('${sheetName}', ${row._rowId})" class="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center"><i class="fas fa-trash text-xs"></i></button>
                                 </td>
-                            </tr>`).join('') : `<tr><td colspan="${headers.length + 1}" class="px-6 py-10 text-center text-slate-400 text-sm font-semibold">Tidak ada data pada filter ini.</td></tr>`}
+                            </tr>`).join('') : `<tr><td colspan="${headers.length + 2}" class="px-6 py-10 text-center text-slate-400 text-sm font-semibold">Tidak ada data pada filter ini.</td></tr>`}
                         </tbody>
                     </table></div>
                 </div>
@@ -8478,6 +8506,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                         <button onclick="changeAdminKegiatanPage(1)" ${ADMIN_KEGIATAN_STATE.page >= totalPages ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">Selanjutnya <i class="fas fa-chevron-right ml-1"></i></button>
                     </div>
                 </div>
+                <div id="kg-selfab" class="kg-selfab" style="display:${selN ? 'flex' : 'none'}"><span id="kg-selfab-n">${selN} data dipilih</span><button type="button" class="kg-selfab-cancel" onclick="kgSelClear()">Batal</button><button type="button" class="kg-selfab-del" onclick="kgSelHapus()"><i class="fas fa-trash"></i> Hapus terpilih</button></div>
             `;
         }
 
@@ -8647,6 +8676,80 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                         kgImpSwal({ icon: 'success', title: 'Berhasil', text: res.jumlah + ' data kegiatan ' + label + ' dihapus (salinan ada di tab kegiatan_arsip).' });
                     }).withFailureHandler(gagal).getFullData('id');
                 }).withFailureHandler(gagal).hapusKegiatanPerTahun(tahun);
+            });
+        }
+
+
+        // ================== PILIH (CENTANG) BANYAK DATA KEGIATAN UNTUK DIHAPUS ==================
+        let _kgAdminPageIds = [], _kgAdminFilteredIds = [];
+        function kgSelNama(id) {
+            const r = (DATA.kegiatan || []).find(x => String(x._rowId) === String(id));
+            return r ? String(r.nama_pelanggan == null ? '' : r.nama_pelanggan).trim() : '';
+        }
+        function kgSelRefreshUI() {
+            const sel = ADMIN_KEGIATAN_STATE.sel || {};
+            const n = Object.keys(sel).length;
+            document.querySelectorAll('input.kg-selcb').forEach(cb => {
+                const on = !!sel[cb.getAttribute('data-rid')];
+                cb.checked = on;
+                const host = cb.closest('.kg-acard, tr');
+                if (host) host.classList.toggle(host.tagName === 'TR' ? 'kg-row-sel' : 'kg-acard-sel', on);
+            });
+            const semuaHal = _kgAdminPageIds.length > 0 && _kgAdminPageIds.every(id => sel[id]);
+            document.querySelectorAll('input.kg-selcb-page').forEach(cb => { cb.checked = semuaHal; });
+            const c = document.getElementById('kg-sel-count'); if (c) c.textContent = n ? (n + ' dipilih') : '';
+            const fab = document.getElementById('kg-selfab');
+            if (fab) { fab.style.display = n ? 'flex' : 'none'; const t = document.getElementById('kg-selfab-n'); if (t) t.textContent = n + ' data dipilih'; }
+        }
+        function kgSelToggle(id, on) {
+            const sel = ADMIN_KEGIATAN_STATE.sel || (ADMIN_KEGIATAN_STATE.sel = {});
+            if (on === undefined) on = !sel[id];
+            if (on) sel[id] = kgSelNama(id); else delete sel[id];
+            kgSelRefreshUI();
+        }
+        function kgSelPage(on) {
+            const sel = ADMIN_KEGIATAN_STATE.sel || (ADMIN_KEGIATAN_STATE.sel = {});
+            _kgAdminPageIds.forEach(id => { if (on) sel[id] = kgSelNama(id); else delete sel[id]; });
+            kgSelRefreshUI();
+        }
+        function kgSelFiltered() {
+            const sel = ADMIN_KEGIATAN_STATE.sel || (ADMIN_KEGIATAN_STATE.sel = {});
+            _kgAdminFilteredIds.forEach(id => { sel[id] = kgSelNama(id); });
+            kgSelRefreshUI();
+        }
+        function kgSelClear() { ADMIN_KEGIATAN_STATE.sel = {}; kgSelRefreshUI(); }
+        function kgSelHapus() {
+            const sel = ADMIN_KEGIATAN_STATE.sel || {};
+            const ids = Object.keys(sel);
+            if (!ids.length) return;
+            const items = ids.map(id => ({ id: parseInt(id, 10), nama: sel[id] }));
+            const tersembunyi = ids.filter(id => _kgAdminFilteredIds.indexOf(parseInt(id, 10)) === -1).length;
+            const cuplik = items.slice(0, 6).map(it => '<li style="margin:2px 0">' + kgEsc(it.nama || ('Baris ' + it.id)) + '</li>').join('');
+            const wajibKetik = items.length >= 10;
+            kgImpSwal({
+                icon: 'warning', title: 'Hapus ' + items.length + ' data terpilih?',
+                html: '<div style="text-align:left;font-size:14px;color:#475569"><ul style="padding-left:18px;list-style:disc">' + cuplik
+                    + (items.length > 6 ? '<li style="color:#94a3b8">…dan ' + (items.length - 6) + ' lainnya</li>' : '') + '</ul>'
+                    + (tersembunyi ? '<p style="margin-top:8px;color:#b45309">' + tersembunyi + ' di antaranya tidak tampil pada filter/pencarian saat ini.</p>' : '')
+                    + '<p style="margin-top:8px">Salinannya disimpan dulu di tab <b>kegiatan_arsip</b> pada spreadsheet.</p>'
+                    + (wajibKetik ? '<p style="margin-top:10px">Ketik <b>HAPUS</b> untuk melanjutkan:</p>' : '') + '</div>',
+                input: wajibKetik ? 'text' : undefined, inputPlaceholder: wajibKetik ? 'HAPUS' : undefined,
+                showCancelButton: true, confirmButtonText: 'Ya, hapus', cancelButtonText: 'Batal', confirmButtonColor: '#dc2626',
+                preConfirm: wajibKetik ? (v => (String(v || '').trim().toUpperCase() === 'HAPUS') ? true : (Swal.showValidationMessage('Ketik HAPUS (huruf besar) untuk konfirmasi'), false)) : undefined
+            }).then(r => {
+                if (!r.isConfirmed) return;
+                kgImpSwal({ title: 'Menghapus...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                const gagal = e => kgImpSwal({ icon: 'error', title: 'Gagal menghapus', text: String(e && e.message || e) });
+                google.script.run.withSuccessHandler(res => {
+                    if (!res || !res.ok) { gagal((res && res.pesan) || 'Server menolak permintaan.'); return; }
+                    google.script.run.withSuccessHandler(d => {
+                        DATA = d;
+                        ADMIN_KEGIATAN_STATE.sel = {};
+                        renderVisitor(); renderAdmin('kegiatan');
+                        kgImpSwal({ icon: res.dilewati ? 'info' : 'success', title: 'Selesai',
+                            text: res.jumlah + ' data dihapus (salinan ada di tab kegiatan_arsip).' + (res.dilewati ? ' ' + res.dilewati + ' data dilewati karena sudah berubah/terhapus; muat ulang lalu pilih lagi jika perlu.' : '') });
+                    }).withFailureHandler(gagal).getFullData('id');
+                }).withFailureHandler(gagal).hapusKegiatanTerpilih(items);
             });
         }
 

@@ -104,6 +104,12 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Peta sebaran MOVE (Leaflet + pengelompokan titik) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -774,6 +780,36 @@
     .kg-maphead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
     .kg-mapwrap-big{height:320px}
     @media(min-width:768px){.kg-mapwrap-big{height:460px}}
+    /* ===== Peta sebaran MOVE (Leaflet) + popup detail ===== */
+    .kg-pt-wrap{position:relative;background:#e2e8f0}
+    .kg-pt-wrap .leaflet-container{width:100%;height:100%;font-family:inherit;z-index:1}
+    .kg-pt-wrap.kg-pt-full{position:fixed;inset:0;z-index:99998;height:100%!important;border-radius:0;border:0}
+    .kg-pt-x{display:none;position:absolute;top:12px;left:56px;z-index:1000;border:0;border-radius:999px;background:#0f172a;color:#fff;font-weight:800;font-size:12px;padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+    .kg-pt-full .kg-pt-x{display:inline-flex;align-items:center;gap:6px}
+    .kg-pin span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:linear-gradient(135deg,#14b8a6,#0f766e);border:3px solid #fff;box-shadow:0 4px 10px rgba(15,23,42,.35);transition:transform .15s}
+    .kg-pin:hover span{transform:rotate(-45deg) scale(1.12)}
+    .kg-pin i{transform:rotate(45deg);color:#fff;font-size:13px}
+    .kg-pt-tip{font-weight:700;font-size:12px;border-radius:10px;border:0;box-shadow:0 4px 14px rgba(15,23,42,.25)}
+    .marker-cluster-small,.marker-cluster-medium,.marker-cluster-large{background:rgba(20,184,166,.3)}
+    .marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div{background:#0f766e;color:#fff;font-weight:800}
+    .kg-pm{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.62);display:flex;align-items:flex-end;justify-content:center;padding:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .kg-pm-box{position:relative;background:#fff;width:100%;max-width:640px;border-radius:24px 24px 0 0;overflow:hidden;margin-top:auto;box-shadow:0 -10px 50px rgba(0,0,0,.35);animation:kgPmUp .25s ease}
+    @keyframes kgPmUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+    @media(min-width:700px){.kg-pm{align-items:center;padding:24px}.kg-pm-box{border-radius:24px;margin:auto}}
+    .kg-pm-x{position:absolute;top:10px;left:10px;z-index:6;width:38px;height:38px;border-radius:50%;border:0;background:rgba(15,23,42,.65);color:#fff;font-size:16px;cursor:pointer}
+    .kg-pm-x:hover{background:#dc2626}
+    .kg-pm-body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:12px}
+    .kg-pm .kg-desc{display:block;-webkit-line-clamp:unset;overflow:visible;font-style:normal}
+    .kg-pm .kg-slider{aspect-ratio:16/10}
+    .kg-pm-act{display:flex;flex-wrap:wrap;gap:8px}
+    .kg-pm-act a{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 14px;border-radius:12px;font-weight:800;font-size:13px;text-decoration:none;background:#0f766e;color:#fff}
+    .kg-pm-act a.sec{background:#f1f5f9;color:#334155}
+    .kg-pm-act a.ig{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);color:#fff}
+    .kg-pm-nyr{display:flex;align-items:center;gap:10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;color:#115e59}
+    .kg-pm-nyr b{font-size:20px;font-weight:900}
+    .kg-pm-near{display:flex;flex-wrap:wrap;gap:6px}
+    .kg-pm-near button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:#334155;cursor:pointer}
+    .kg-pm-near button:hover{background:#ecfeff;border-color:#14b8a6}
     /* --- pengelompokan per wilayah --- */
     .kg-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px}
     @media(min-width:640px){.kg-tiles{grid-template-columns:repeat(4,1fr)}}
@@ -4388,7 +4424,170 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
             if (!cards) return '';
             return '<div class="kg-videos ' + (links.length > 1 ? 'kg-2' : '') + '" style="margin-bottom:24px">' + cards + '</div>';
         }
-        function buildKegiatanGlobalMapHtml(mapUrls) {
+        // ================== PETA SEBARAN MOVE (Leaflet) ==================
+        // Titik peta DIAMBIL OTOMATIS dari kolom 'titik_koordinat' di sheet 'kegiatan'
+        // (format "-7.9153568, 112.0427926" atau link Google Maps yang memuat koordinat).
+        // Klik titik -> popup berisi detail lengkap + foto kegiatan tersebut.
+        let KG_PETA = { map: null, titik: [], skip: 0, total: 0 };
+        function kgPetaTitik(items) {
+            const out = []; let skip = 0;
+            (items || []).forEach(it => {
+                if (!kgTxt(it.titik_koordinat)) return;
+                const c = kgCoords(it.titik_koordinat);
+                const lat = c ? parseFloat(c.lat) : NaN, lng = c ? parseFloat(c.lng) : NaN;
+                if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) { skip++; return; }
+                out.push({ it: it, lat: lat, lng: lng });
+            });
+            return { titik: out, skip: skip };
+        }
+        function buildKegiatanGlobalMapHtml(mapUrls, items) {
+            const p = kgPetaTitik(items);
+            // tidak ada koordinat terbaca / Leaflet gagal dimuat -> pakai peta lama (Google My Maps)
+            if (!p.titik.length || typeof L === 'undefined') { KG_PETA.titik = []; return buildKegiatanGlobalMapHtmlLama(mapUrls); }
+            KG_PETA.titik = p.titik; KG_PETA.skip = p.skip; KG_PETA.total = (items || []).length;
+            const info = p.titik.length + ' titik lokasi dari ' + KG_PETA.total + ' kegiatan'
+                + (p.skip ? ' (' + p.skip + ' koordinat tidak terbaca)' : '') + '. Klik titik untuk melihat detail & foto.';
+            return '<div id="kg-sec-peta" class="kg-panel" style="scroll-margin-top:100px">'
+                + '<div class="kg-maphead"><div><h3 class="kg-sec-title"><i class="fas fa-map-location-dot"></i> Peta Sebaran Lokasi</h3>'
+                + '<p class="kg-sec-sub" style="margin-bottom:0">' + kgEsc(info) + '</p></div>'
+                + '<button type="button" class="kg-mini" onclick="kgPetaFull()"><i class="fas fa-expand"></i> Layar penuh</button></div>'
+                + '<div class="kg-mapwrap kg-mapwrap-big kg-pt-wrap" id="kg-pt-wrap"><div id="kg-leaflet"></div>'
+                + '<button type="button" class="kg-pt-x" onclick="kgPetaFull()"><i class="fas fa-xmark"></i> Tutup layar penuh</button></div></div>';
+        }
+        function kgInitPetaMove() {
+            const el = document.getElementById('kg-leaflet');
+            if (!el || typeof L === 'undefined' || !KG_PETA.titik.length) return;
+            if (KG_PETA.map) { try { KG_PETA.map.remove(); } catch (e) {} KG_PETA.map = null; }
+            const map = L.map(el, { scrollWheelZoom: false, zoomControl: true });
+            const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
+            const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
+            osm.addTo(map);
+            L.control.layers({ 'Peta': osm, 'Satelit': sat }, null, { position: 'topright', collapsed: true }).addTo(map);
+            map.on('click', () => map.scrollWheelZoom.enable());
+            el.addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
+            const icon = L.divIcon({ className: 'kg-pin', html: '<span><i class="fas fa-hand-holding-medical"></i></span>', iconSize: [34, 34], iconAnchor: [17, 42] });
+            const grup = (typeof L.markerClusterGroup === 'function')
+                ? L.markerClusterGroup({ maxClusterRadius: 42, showCoverageOnHover: false, spiderfyOnMaxZoom: true })
+                : L.layerGroup();
+            const pts = [];
+            KG_PETA.titik.forEach((t, i) => {
+                const nm = kgTxt(t.it.nama_pelanggan) || ('Kegiatan #' + (i + 1));
+                const lok = kgTxt(t.it.lokasi_desa);
+                const m = L.marker([t.lat, t.lng], { icon: icon, title: nm });
+                m.bindTooltip('<b>' + kgEsc(nm) + '</b>' + (lok ? '<br>' + kgEsc(lok) : ''), { direction: 'top', offset: [0, -40], className: 'kg-pt-tip' });
+                m.on('click', () => kgPetaBuka(i));
+                grup.addLayer(m);
+                pts.push([t.lat, t.lng]);
+            });
+            grup.addTo(map);
+            KG_PETA.map = map; KG_PETA.pts = pts;
+            kgPetaPusat();
+            setTimeout(() => { if (KG_PETA.map === map) { map.invalidateSize(); kgPetaPusat(); } }, 300);
+        }
+        function kgPetaPusat() {
+            const map = KG_PETA.map, pts = KG_PETA.pts || [];
+            if (!map || !pts.length) return;
+            if (pts.length === 1) map.setView(pts[0], 16);
+            else map.fitBounds(L.latLngBounds(pts), { padding: [34, 34], maxZoom: 16 });
+        }
+        function kgPetaFull() {
+            const w = document.getElementById('kg-pt-wrap');
+            if (!w) return;
+            const on = w.classList.toggle('kg-pt-full');
+            document.body.style.overflow = on ? 'hidden' : '';
+            if (KG_PETA.map) setTimeout(() => { KG_PETA.map.invalidateSize(); }, 120);
+        }
+        function kgPetaTutup() {
+            const m = document.getElementById('kg-pm');
+            if (m) m.remove();
+            const w = document.getElementById('kg-pt-wrap');
+            if (!(w && w.classList.contains('kg-pt-full'))) document.body.style.overflow = '';
+        }
+        function kgPetaBuka(i) {
+            const t = KG_PETA.titik[i];
+            if (!t) return;
+            const it = t.it;
+            kgPetaTutup();
+            const nama = kgTxt(it.nama_pelanggan) || ('Kegiatan #' + (i + 1));
+            const lokasi = kgTxt(it.lokasi_desa), tanggal = kgTxt(it.tanggal_pelaksanaan), layanan = kgTxt(it.kategori_layanan);
+            const gender = kgTxt(it.jenis_kelamin), siswa = kgTxt(it.jumlah_siswa), ketua = kgTxt(it.ketua_tim_pelaksana);
+            const deskripsi = kgTxt(it.deskripsi || it.caption || it.isi);
+            const keluhan = kgSplit(it.keluhan, /[,;\n]+/);
+            const foto = kgPhotos(it);
+            const igs = kgIgPosts(it);
+
+            let fotoHtml = '';
+            if (foto.length) {
+                const slides = foto.map(u => '<a class="kg-slide" href="' + kgEsc(u) + '" target="_blank" rel="noopener" title="Ketuk untuk memperbesar">'
+                    + '<span class="kg-slide-bg" style="background-image:url(&quot;' + kgEsc(u) + '&quot;)"></span>'
+                    + '<img loading="lazy" src="' + kgEsc(u) + '" alt="Foto kegiatan ' + kgEsc(nama) + '" onerror="this.parentNode.classList.add(\'kg-slide-err\')"></a>').join('');
+                let ctrl = '';
+                if (foto.length > 1) {
+                    ctrl = '<button type="button" class="kg-nav kg-prev" onclick="kgSlide(\'pm\',-1)" aria-label="Foto sebelumnya"><i class="fas fa-chevron-left"></i></button>'
+                        + '<button type="button" class="kg-nav kg-next" onclick="kgSlide(\'pm\',1)" aria-label="Foto berikutnya"><i class="fas fa-chevron-right"></i></button>'
+                        + '<span class="kg-count" id="kg-count-pm">1 / ' + foto.length + '</span>'
+                        + '<div class="kg-dots" id="kg-dots-pm">' + foto.map((u, n) => '<i class="' + (n === 0 ? 'on' : '') + '" onclick="kgSlideTo(\'pm\',' + n + ')"></i>').join('') + '</div>';
+                }
+                fotoHtml = '<div class="kg-slider"><div class="kg-track" id="kg-track-pm" onscroll="kgSlideScroll(\'pm\')">' + slides + '</div>' + ctrl + '</div>';
+            } else {
+                fotoHtml = '<div class="kg-slider kg-nophoto" style="aspect-ratio:16/7"><i class="fas fa-image"></i><span>Foto belum tersedia</span></div>';
+            }
+
+            let meta = '';
+            if (lokasi) meta += '<span><i class="fas fa-location-dot"></i>' + kgEsc(lokasi) + '</span>';
+            if (gender) meta += '<span><i class="fas fa-venus-mars"></i>' + kgEsc(gender) + '</span>';
+            if (siswa) meta += '<span><i class="fas fa-user-graduate"></i>' + kgEsc(siswa) + ' siswa terlibat</span>';
+            if (ketua) meta += '<span><i class="fas fa-user-tie"></i>Ketua tim: ' + kgEsc(ketua) + '</span>';
+
+            const seb = parseInt(it.skala_nyeri_sebelum, 10), ses = parseInt(it.skala_nyeri_sesudah, 10);
+            let nyr = '';
+            if (seb >= 1 && seb <= 10) {
+                nyr = '<div class="kg-pm-nyr"><i class="fas fa-heart-pulse"></i><span>Skala nyeri</span><b>' + seb + '</b>'
+                    + (ses >= 0 && ses <= 10 ? '<i class="fas fa-arrow-right"></i><b>' + ses + '</b>' : '') + '<span>/ 10</span></div>';
+                const cat = kgTxt(it.catatan_progres);
+                if (cat) nyr += '<div class="kg-desc" style="font-size:13px">' + kgEsc(cat).replace(/\n/g, '<br>') + '</div>';
+            }
+
+            // kegiatan lain di titik yang sama / berdekatan (±30 m)
+            const dekat = [];
+            KG_PETA.titik.forEach((o, j) => { if (j !== i && Math.abs(o.lat - t.lat) < 0.0003 && Math.abs(o.lng - t.lng) < 0.0003) dekat.push(j); });
+            const dekatHtml = dekat.length
+                ? '<div><p class="kg-lbl">Kegiatan lain di titik ini<span class="kg-cnt">' + dekat.length + '</span></p><div class="kg-pm-near">'
+                    + dekat.map(j => '<button type="button" onclick="kgPetaBuka(' + j + ')">' + kgEsc(kgTxt(KG_PETA.titik[j].it.nama_pelanggan) || ('Kegiatan #' + (j + 1))) + '</button>').join('') + '</div></div>'
+                : '';
+
+            const linkPeta = 'https://www.google.com/maps?q=' + t.lat + ',' + t.lng;
+            const linkRute = 'https://www.google.com/maps/dir/?api=1&destination=' + t.lat + ',' + t.lng;
+            const body = '<div class="kg-pm-body">'
+                + '<div class="kg-top">' + (tanggal ? '<span class="kg-date"><i class="fas fa-calendar-day"></i>' + kgEsc(tanggal) + '</span>' : '<span></span>') + '<span class="kg-ok"><i class="fas fa-circle-check"></i> Terverifikasi</span></div>'
+                + '<h4 class="kg-name">' + kgEsc(nama) + '</h4>'
+                + (meta ? '<div class="kg-meta">' + meta + '</div>' : '')
+                + (layanan ? '<span class="kg-svc"><i class="fas fa-hand-holding-medical"></i>' + kgEsc(layanan) + '</span>' : '')
+                + kgSiswaHtml(it)
+                + (deskripsi ? '<div class="kg-desc"><i class="fas fa-quote-left"></i>' + kgEsc(deskripsi).replace(/\n/g, '<br>') + '</div>' : '')
+                + (keluhan.length ? '<div><p class="kg-lbl">Keluhan<span class="kg-cnt">' + keluhan.length + '</span></p><div class="kg-klh">' + keluhan.map(k => '<span><i class="fas fa-circle"></i>' + kgEsc(k) + '</span>').join('') + '</div></div>' : '')
+                + nyr
+                + dekatHtml
+                + '<div class="kg-pm-act"><a href="' + kgEsc(linkPeta) + '" target="_blank" rel="noopener"><i class="fas fa-map-location-dot"></i> Buka di Google Maps</a>'
+                + '<a class="sec" href="' + kgEsc(linkRute) + '" target="_blank" rel="noopener"><i class="fas fa-route"></i> Rute</a>'
+                + igs.map(p => '<a class="ig" href="' + kgEsc(p.link) + '" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Instagram</a>').join('')
+                + '</div></div>';
+
+            const wrap = document.createElement('div');
+            wrap.id = 'kg-pm';
+            wrap.className = 'kg-pm';
+            wrap.innerHTML = '<div class="kg-pm-box" role="dialog" aria-modal="true"><button type="button" class="kg-pm-x" onclick="kgPetaTutup()" aria-label="Tutup"><i class="fas fa-xmark"></i></button>' + fotoHtml + body + '</div>';
+            wrap.addEventListener('click', e => { if (e.target === wrap) kgPetaTutup(); });
+            document.body.appendChild(wrap);
+            document.body.style.overflow = 'hidden';
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            if (document.getElementById('kg-pm')) kgPetaTutup();
+            else { const w = document.getElementById('kg-pt-wrap'); if (w && w.classList.contains('kg-pt-full')) kgPetaFull(); }
+        });
+        // peta lama (Google My Maps) dipertahankan sebagai cadangan
+        function buildKegiatanGlobalMapHtmlLama(mapUrls) {
             if (!mapUrls || mapUrls.length === 0) return '';
             let raw = String(mapUrls[0]).trim();
             let embedUrl = raw;
@@ -7186,7 +7385,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                     html += buildBerkasMoveHtml();
 
                     // PETA SEBARAN (di atas, langsung tampil)
-                    const kgTopMapHtml = (kegiatanItems.length > 0) ? buildKegiatanGlobalMapHtml(mapUrls) : '';
+                    const kgTopMapHtml = (kegiatanItems.length > 0) ? buildKegiatanGlobalMapHtml(mapUrls, kegiatanItems) : '';
                     html += kgTopMapHtml;
 
                     // GALERI FOTO OTOMATIS (SETELAH NARASI)
@@ -7257,6 +7456,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
                         container.innerHTML = html.replace('<div class="w-full">', '<div class="w-full kg-wrap">');
                         pijatPulihkanPanel(_pjTerbuka);
                         kgImpactAnimate();
+                        kgInitPetaMove();
                         setTimeout(mgAuto, 400);
                         if (imageUrls.length > 0) initAutoGallery('kegiatan-narasi', imageUrls.length, 4500);
                         renderKegiatanItemsUI();

@@ -6500,18 +6500,35 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
         // ANGKA DAMPAK BERGERAK (paling atas halaman MOVE)
         // Orang dilayani + desa dari data kegiatan; "nyeri turun" hanya dari orang yang sudah punya skala sebelum DAN sesudah.
         // ================================================================
-        function kgImpactHitung(items) {
+        // SATU sumber hitungan untuk SEMUA statistik MOVE (banner "Dampak nyata" dan panel "Dampak MOVE"),
+        // dihitung langsung dari data kegiatan, supaya angkanya selalu sama di mana pun tampil.
+        function kgStatHitung(items) {
             items = items || [];
-            const orang = new Set(items.map(it => kgTxt(it.nama_pelanggan).toLowerCase()).filter(v => v !== '')).size;
-            const desa = new Set(items.filter(it => kgTxt(it.lokasi_desa) !== '').map(it => kgWilayah(it.lokasi_desa).key)).size;
-            let sumSeb = 0, sumSes = 0, n = 0;
+            const orangSet = new Set(), desaSet = new Set(), siswaSet = new Set();
+            let siswaAngka = 0, titik = 0, sumSeb = 0, sumSes = 0, nEval = 0;
             items.forEach(function (it) {
+                const nm = kgTxt(it.nama_pelanggan).toLowerCase().replace(/\s+/g, ' ');
+                if (nm) orangSet.add(nm);
+                if (kgTxt(it.lokasi_desa) !== '') desaSet.add(it._wil || kgWilayah(it.lokasi_desa).key);
+                kgSplit(it.nama_siswa, /[,;\n]+/).forEach(function (n) { siswaSet.add(n.toLowerCase().replace(/\s+/g, ' ')); });
+                siswaAngka += parseInt(it.jumlah_siswa, 10) || 0;
+                if (kgTxt(it.titik_koordinat) !== '') titik++;
                 const a = parseInt(it.skala_nyeri_sebelum, 10), b = parseInt(it.skala_nyeri_sesudah, 10);
-                if (a >= 1 && a <= 10 && b >= 1 && b <= 10) { sumSeb += a; sumSes += b; n++; }
+                if (a >= 1 && a <= 10 && b >= 1 && b <= 10) { sumSeb += a; sumSes += b; nEval++; }
             });
-            const turun = (n > 0 && sumSeb > 0) ? Math.round((sumSeb - sumSes) / sumSeb * 100) : null;
-            return { orang: orang, desa: desa, turun: turun, nEval: n };
+            const dariNama = siswaSet.size > 0;
+            return {
+                kegiatan: items.length,
+                orang: orangSet.size,
+                desa: desaSet.size,
+                siswa: dariNama ? siswaSet.size : siswaAngka,   // siswa unik dari kolom nama_siswa; jika belum diisi, jumlah_siswa
+                siswaDariNama: dariNama,
+                titik: titik,
+                turun: (nEval > 0 && sumSeb > 0) ? Math.round((sumSeb - sumSes) / sumSeb * 100) : null,
+                nEval: nEval
+            };
         }
+        function kgImpactHitung(items) { return kgStatHitung(items); }
         function buildKegiatanImpactHtml(items) {
             const d = kgImpactHitung(items);
             if (!d.orang && !d.desa) return '';
@@ -6603,17 +6620,13 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
         }
 
         function buildKegiatanStatsHtml(items) {
-            const totalKegiatan = items.length;
-            const totalDesa = new Set(items.filter(it => kgTxt(it.lokasi_desa) !== '').map(it => it._wil || kgWilayah(it.lokasi_desa).key)).size;
-            const totalOrang = new Set(items.map(it => kgTxt(it.nama_pelanggan).toLowerCase()).filter(v => v !== '')).size;
-            const totalSiswa = items.reduce((sum, it) => sum + (parseInt(it.jumlah_siswa, 10) || 0), 0);
-            const totalTitik = items.filter(it => kgTxt(it.titik_koordinat) !== '').length;
+            const h = kgStatHitung(items);
             const stats = [
-                { icon: 'fa-calendar-check', value: totalKegiatan, label: 'Kegiatan terlaksana' },
-                { icon: 'fa-building', value: totalDesa, label: 'Desa/kecamatan terjangkau' },
-                { icon: 'fa-users', value: totalOrang, label: 'Orang yang dilayani' },
-                { icon: 'fa-user-graduate', value: totalSiswa, label: 'Keterlibatan siswa' },
-                { icon: 'fa-map-pin', value: totalTitik, label: 'Titik lokasi terpetakan' }
+                { icon: 'fa-calendar-check', value: h.kegiatan, label: 'Kegiatan terlaksana' },
+                { icon: 'fa-building', value: h.desa, label: 'Desa/kecamatan terjangkau' },
+                { icon: 'fa-users', value: h.orang, label: 'Orang yang dilayani' },
+                { icon: 'fa-user-graduate', value: h.siswa, label: h.siswaDariNama ? 'Siswa terlibat' : 'Keterlibatan siswa' },
+                { icon: 'fa-map-pin', value: h.titik, label: 'Titik lokasi terpetakan' }
             ];
             const since = KEGIATAN_STATE.years.length ? KEGIATAN_STATE.years[KEGIATAN_STATE.years.length - 1] : '';
             return '<div id="kg-sec-statistik" class="kg-panel" style="scroll-margin-top:100px">'

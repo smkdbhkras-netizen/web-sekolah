@@ -781,17 +781,43 @@
     .kg-mapwrap-big{height:320px}
     @media(min-width:768px){.kg-mapwrap-big{height:460px}}
     /* ===== Peta sebaran MOVE (Leaflet) + popup detail ===== */
-    .kg-pt-wrap{position:relative;background:#e2e8f0}
-    .kg-pt-wrap .leaflet-container{width:100%;height:100%;font-family:inherit;z-index:1}
+    .kg-pt-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .kg-pt-stats span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#f0fdfa;color:#0f766e;border:1px solid #ccfbf1;font-size:12px;font-weight:600}
+    .kg-pt-stats span b{font-weight:800;font-size:13px;color:#115e59}
+    .kg-pt-stats span.w{background:#fffbeb;color:#b45309;border-color:#fde68a}
+    .kg-pt-stats span.w b{color:#92400e}
+    .kg-pt-wrap{position:relative;background:#e8eef1;box-shadow:0 12px 32px -14px rgba(15,23,42,.35),inset 0 0 0 1px rgba(15,23,42,.06)}
+    .kg-mapwrap.kg-pt-wrap{height:400px;border-radius:20px}
+    @media(min-width:768px){.kg-mapwrap.kg-pt-wrap{height:540px}}
+    .kg-pt-wrap .leaflet-container{width:100%;height:100%;font-family:inherit;z-index:1;background:#e8eef1;outline:0}
+    .kg-pt-wrap .leaflet-tile{width:256.5px!important;height:256.5px!important}
     .kg-pt-wrap.kg-pt-full{position:fixed;inset:0;z-index:99998;height:100%!important;border-radius:0;border:0}
-    .kg-pt-x{display:none;position:absolute;top:12px;left:56px;z-index:1000;border:0;border-radius:999px;background:#0f172a;color:#fff;font-weight:800;font-size:12px;padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+    .kg-pt-hint{position:absolute;left:12px;bottom:12px;z-index:5;pointer-events:none;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(15,23,42,.82);color:#fff;font-size:12px;font-weight:600;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(15,23,42,.3);transition:opacity .4s,transform .4s}
+    .kg-pt-hint.off{opacity:0;transform:translateY(8px)}
+    .kg-pt-x{display:none;position:absolute;top:12px;left:60px;z-index:1000;border:0;border-radius:999px;background:#0f172a;color:#fff;font-weight:800;font-size:12px;padding:10px 16px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    .kg-pt-x:hover{background:#dc2626}
     .kg-pt-full .kg-pt-x{display:inline-flex;align-items:center;gap:6px}
-    .kg-pin span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:linear-gradient(135deg,#14b8a6,#0f766e);border:3px solid #fff;box-shadow:0 4px 10px rgba(15,23,42,.35);transition:transform .15s}
-    .kg-pin:hover span{transform:rotate(-45deg) scale(1.12)}
-    .kg-pin i{transform:rotate(45deg);color:#fff;font-size:13px}
-    .kg-pt-tip{font-weight:700;font-size:12px;border-radius:10px;border:0;box-shadow:0 4px 14px rgba(15,23,42,.25)}
-    .marker-cluster-small,.marker-cluster-medium,.marker-cluster-large{background:rgba(20,184,166,.3)}
-    .marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div{background:#0f766e;color:#fff;font-weight:800}
+    .kg-pt-wrap .leaflet-bar{border:0;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(15,23,42,.25)}
+    .kg-pt-wrap .leaflet-bar a{width:36px;height:36px;line-height:36px;color:#0f172a;font-size:18px;border-bottom:1px solid #e2e8f0}
+    .kg-pt-wrap .leaflet-bar a:last-child{border-bottom:0}
+    .kg-pt-wrap .leaflet-bar a:hover{background:#f0fdfa;color:#0f766e}
+    .kg-pt-wrap .kg-pt-home{font-size:14px}
+    .kg-pt-wrap .leaflet-control-layers{border:0;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,.25);font-family:inherit;font-weight:600}
+    .kg-pt-wrap .leaflet-control-attribution{background:rgba(255,255,255,.8);border-radius:8px 0 0 0;font-size:10px}
+    .kg-pin{background:none;border:0}
+    .kg-pin span{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:linear-gradient(135deg,#2dd4bf,#0f766e);border:3px solid #fff;box-shadow:0 7px 16px rgba(15,23,42,.38);transition:transform .18s,box-shadow .18s}
+    .kg-pin:hover span{transform:rotate(-45deg) scale(1.15);box-shadow:0 10px 22px rgba(15,23,42,.45)}
+    .kg-pin i{transform:rotate(45deg);color:#fff;font-size:14px}
+    .kg-pt-tip{padding:8px 12px;border:0;border-radius:12px;background:#fff;color:#0f172a;font-size:12px;box-shadow:0 8px 22px rgba(15,23,42,.28)}
+    .kg-pt-tip b{display:block;font-weight:800;font-size:12.5px}
+    .kg-pt-tip small{display:block;margin-top:2px;color:#64748b;font-size:11px;font-weight:600}
+    .kg-pt-tip.leaflet-tooltip-top:before{border-top-color:#fff}
+    .kg-cl{background:none;border:0}
+    .kg-cl div{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:800;border:3px solid #fff;background:linear-gradient(135deg,#14b8a6,#0f766e);box-shadow:0 0 0 6px rgba(20,184,166,.28),0 8px 18px rgba(15,23,42,.32);transition:transform .15s}
+    .kg-cl:hover div{transform:scale(1.1)}
+    .kg-cl-s div{font-size:14px}
+    .kg-cl-m div{font-size:16px;background:linear-gradient(135deg,#06b6d4,#0e7490);box-shadow:0 0 0 7px rgba(6,182,212,.26),0 8px 18px rgba(15,23,42,.32)}
+    .kg-cl-l div{font-size:18px;background:linear-gradient(135deg,#3b82f6,#1e3a8a);box-shadow:0 0 0 8px rgba(59,130,246,.25),0 10px 22px rgba(15,23,42,.36)}
     .kg-pm{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.62);display:flex;align-items:flex-end;justify-content:center;padding:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
     .kg-pm-box{position:relative;background:#fff;width:100%;max-width:640px;border-radius:24px 24px 0 0;overflow:hidden;margin-top:auto;box-shadow:0 -10px 50px rgba(0,0,0,.35);animation:kgPmUp .25s ease}
     @keyframes kgPmUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
@@ -4445,13 +4471,16 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
             // tidak ada koordinat terbaca / Leaflet gagal dimuat -> pakai peta lama (Google My Maps)
             if (!p.titik.length || typeof L === 'undefined') { KG_PETA.titik = []; return buildKegiatanGlobalMapHtmlLama(mapUrls); }
             KG_PETA.titik = p.titik; KG_PETA.skip = p.skip; KG_PETA.total = (items || []).length;
-            const info = p.titik.length + ' titik lokasi dari ' + KG_PETA.total + ' kegiatan'
-                + (p.skip ? ' (' + p.skip + ' koordinat tidak terbaca)' : '') + '. Klik titik untuk melihat detail & foto.';
+            const chip = (cls, ico, n, txt) => '<span class="' + cls + '"><i class="fas ' + ico + '"></i><b>' + n + '</b> ' + txt + '</span>';
+            const stats = chip('', 'fa-location-dot', p.titik.length, 'titik lokasi')
+                + chip('', 'fa-hand-holding-medical', KG_PETA.total, 'kegiatan')
+                + (p.skip ? chip('w', 'fa-triangle-exclamation', p.skip, 'koordinat tidak terbaca') : '');
             return '<div id="kg-sec-peta" class="kg-panel" style="scroll-margin-top:100px">'
                 + '<div class="kg-maphead"><div><h3 class="kg-sec-title"><i class="fas fa-map-location-dot"></i> Peta Sebaran Lokasi</h3>'
-                + '<p class="kg-sec-sub" style="margin-bottom:0">' + kgEsc(info) + '</p></div>'
+                + '<div class="kg-pt-stats">' + stats + '</div></div>'
                 + '<button type="button" class="kg-mini" onclick="kgPetaFull()"><i class="fas fa-expand"></i> Layar penuh</button></div>'
                 + '<div class="kg-mapwrap kg-mapwrap-big kg-pt-wrap" id="kg-pt-wrap"><div id="kg-leaflet"></div>'
+                + '<div class="kg-pt-hint" id="kg-pt-hint"><i class="fas fa-hand-pointer"></i> Ketuk pin untuk lihat detail &amp; foto</div>'
                 + '<button type="button" class="kg-pt-x" onclick="kgPetaFull()"><i class="fas fa-xmark"></i> Tutup layar penuh</button></div></div>';
         }
         function kgInitPetaMove() {
@@ -4459,22 +4488,51 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
             if (!el || typeof L === 'undefined' || !KG_PETA.titik.length) return;
             if (KG_PETA.map) { try { KG_PETA.map.remove(); } catch (e) {} KG_PETA.map = null; }
             const map = L.map(el, { scrollWheelZoom: false, zoomControl: true });
+            // peta dasar: CARTO Voyager (bersih & ringan), cadangan otomatis ke OpenStreetMap bila gagal dimuat
+            const voyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', { subdomains: 'abcd', maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' });
             const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
             const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
-            osm.addTo(map);
-            L.control.layers({ 'Peta': osm, 'Satelit': sat }, null, { position: 'topright', collapsed: true }).addTo(map);
+            voyager.addTo(map);
+            let galat = 0;
+            voyager.on('tileerror', () => { if (++galat === 5 && map.hasLayer(voyager)) { map.removeLayer(voyager); osm.addTo(map); } });
+            L.control.layers({ 'Peta': voyager, 'Peta standar': osm, 'Satelit': sat }, null, { position: 'topright', collapsed: true }).addTo(map);
+            // tombol "tampilkan semua titik"
+            const Home = L.Control.extend({
+                options: { position: 'topleft' },
+                onAdd: function () {
+                    const c = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+                    const a = L.DomUtil.create('a', 'kg-pt-home', c);
+                    a.href = '#'; a.title = 'Tampilkan semua titik'; a.setAttribute('role', 'button'); a.setAttribute('aria-label', 'Tampilkan semua titik');
+                    a.innerHTML = '<i class="fas fa-crosshairs"></i>';
+                    L.DomEvent.disableClickPropagation(c);
+                    L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); kgPetaPusat(); });
+                    return c;
+                }
+            });
+            map.addControl(new Home());
             map.on('click', () => map.scrollWheelZoom.enable());
             el.addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
-            const icon = L.divIcon({ className: 'kg-pin', html: '<span><i class="fas fa-hand-holding-medical"></i></span>', iconSize: [34, 34], iconAnchor: [17, 42] });
+            const hint = document.getElementById('kg-pt-hint');
+            if (hint) el.addEventListener('pointerdown', () => hint.classList.add('off'), { once: true });
+            const icon = L.divIcon({ className: 'kg-pin', html: '<span><i class="fas fa-hand-holding-medical"></i></span>', iconSize: [38, 38], iconAnchor: [19, 45] });
             const grup = (typeof L.markerClusterGroup === 'function')
-                ? L.markerClusterGroup({ maxClusterRadius: 42, showCoverageOnHover: false, spiderfyOnMaxZoom: true })
+                ? L.markerClusterGroup({
+                    maxClusterRadius: 48, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
+                    spiderLegPolylineOptions: { weight: 2, color: '#0f766e', opacity: .55 },
+                    iconCreateFunction: function (cl) {
+                        const n = cl.getChildCount();
+                        const k = n < 10 ? 's' : (n < 20 ? 'm' : 'l');
+                        const sz = k === 's' ? 42 : (k === 'm' ? 52 : 62);
+                        return L.divIcon({ html: '<div><span>' + n + '</span></div>', className: 'kg-cl kg-cl-' + k, iconSize: L.point(sz, sz) });
+                    }
+                })
                 : L.layerGroup();
             const pts = [];
             KG_PETA.titik.forEach((t, i) => {
                 const nm = kgTxt(t.it.nama_pelanggan) || ('Kegiatan #' + (i + 1));
                 const lok = kgTxt(t.it.lokasi_desa);
                 const m = L.marker([t.lat, t.lng], { icon: icon, title: nm });
-                m.bindTooltip('<b>' + kgEsc(nm) + '</b>' + (lok ? '<br>' + kgEsc(lok) : ''), { direction: 'top', offset: [0, -40], className: 'kg-pt-tip' });
+                m.bindTooltip('<b>' + kgEsc(nm) + '</b>' + (lok ? '<small>' + kgEsc(lok) + '</small>' : ''), { direction: 'top', offset: [0, -42], className: 'kg-pt-tip' });
                 m.on('click', () => kgPetaBuka(i));
                 grup.addLayer(m);
                 pts.push([t.lat, t.lng]);
@@ -4488,7 +4546,7 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
             const map = KG_PETA.map, pts = KG_PETA.pts || [];
             if (!map || !pts.length) return;
             if (pts.length === 1) map.setView(pts[0], 16);
-            else map.fitBounds(L.latLngBounds(pts), { padding: [34, 34], maxZoom: 16 });
+            else map.fitBounds(L.latLngBounds(pts), { padding: [44, 44], maxZoom: 16 });
         }
         function kgPetaFull() {
             const w = document.getElementById('kg-pt-wrap');

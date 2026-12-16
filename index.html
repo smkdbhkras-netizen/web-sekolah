@@ -4488,14 +4488,12 @@ html.dark #content-karya .kr-morebtn{background:#151f32;border-color:#2c3d5c;col
             if (!el || typeof L === 'undefined' || !KG_PETA.titik.length) return;
             if (KG_PETA.map) { try { KG_PETA.map.remove(); } catch (e) {} KG_PETA.map = null; }
             const map = L.map(el, { scrollWheelZoom: false, zoomControl: true });
-            // peta dasar: CARTO Voyager (bersih & ringan), cadangan otomatis ke OpenStreetMap bila gagal dimuat
-            const voyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', { subdomains: 'abcd', maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' });
+            // peta dasar: OpenStreetMap (gratis, tanpa API key). Pilihan lain: Esri Jalan & Satelit
             const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
+            const jalan = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
             const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
-            voyager.addTo(map);
-            let galat = 0;
-            voyager.on('tileerror', () => { if (++galat === 5 && map.hasLayer(voyager)) { map.removeLayer(voyager); osm.addTo(map); } });
-            L.control.layers({ 'Peta': voyager, 'Peta standar': osm, 'Satelit': sat }, null, { position: 'topright', collapsed: true }).addTo(map);
+            osm.addTo(map);
+            L.control.layers({ 'Peta': osm, 'Peta jalan (Esri)': jalan, 'Satelit': sat }, null, { position: 'topright', collapsed: true }).addTo(map);
             // tombol "tampilkan semua titik"
             const Home = L.Control.extend({
                 options: { position: 'topleft' },
